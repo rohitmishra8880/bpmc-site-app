@@ -25,3 +25,4 @@ export * from "./alerts";
 export * from "./attendancePhoto";
 export * from "./help";
 export * from "./period";
+export * from "./insights";

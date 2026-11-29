@@ -10,6 +10,7 @@ import { Alerts } from "./pages/Alerts";
 import { Dpr } from "./pages/Dpr";
 import { EditHistory } from "./pages/EditHistory";
 import { Help } from "./pages/Help";
+import { Insights } from "./pages/Insights";
 import { Inventory } from "./pages/Inventory";
 import { Machinery } from "./pages/Machinery";
 import { Login, NoAccess } from "./pages/Login";
@@ -45,7 +46,7 @@ function Gate() {
           <Route path="reports" element={<Reports />} />
           <Route path="dpr" element={<Dpr />} />
           <Route path="alerts" element={<Alerts />} />
-          <Route path="ai" element={<Soon title="AI Insights" phase="Phase 4" what="Questions answered from real site data" />} />
+          <Route path="ai" element={<Insights />} />
           <Route path="help" element={<Help />} />
           <Route path="bin" element={<RecycleBin />} />
           <Route path="settings" element={<Settings />} />

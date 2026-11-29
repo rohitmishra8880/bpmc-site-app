@@ -141,6 +141,14 @@ describe("DPR — Obsidian file aur share", () => {
     expect(dprAutoFileDates(drafts, now, unlocks)).toEqual(["2026-11-12", "2026-11-13"]);
   });
 
+  it("PDF html rangeen (Rohit: black & white nahi): navy header patti, section ke rang, Total ki line alag", () => {
+    const h = dprHtml(buildDpr(input()), { version: 1 }, "data:image/png;base64,AAA");
+    expect(h).toContain('class="band"');
+    expect(h).toContain("th{background:#0b2545;color:#fff");
+    expect(h).toContain("border-left:5px solid #f59e0b");
+    expect(h).toContain('<tr class="tot">');
+  });
+
   it("PDF html: logo watermark, Hindi label, HTML safe", () => {
     const h = dprHtml(buildDpr(input({ projectName: "A<B" })), { version: 1 }, "data:image/png;base64,AAA");
     expect(h).toContain("data:image/png;base64,AAA");

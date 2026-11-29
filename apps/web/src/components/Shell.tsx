@@ -1,9 +1,10 @@
+import { waitForPendingWrites } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { formatDate, toBusinessDateIST } from "@bpmc/core";
 import { KIND_IC, SEV_PILL, useNotifications, whenText } from "../lib/alerts";
 import { can, logout, useProfile } from "../lib/auth";
-import { APP_ENV } from "../lib/firebase";
+import { APP_ENV, db } from "../lib/firebase";
 import { useProjects } from "../lib/projects";
 import type { Permission } from "../lib/types";
 import { Logo } from "./Logo";
@@ -39,7 +40,7 @@ const NAV: { group: string | null; items: NavItem[] }[] = [
   {
     group: "Help",
     items: [
-      { to: "/ai", ic: "✨", label: "AI Insights", soon: "P4" },
+      { to: "/ai", ic: "✨", label: "AI Insights" },
       { to: "/help", ic: "❔", label: "Help Center" },
     ],
   },
@@ -71,6 +72,36 @@ export function Shell() {
     setOpen(false);
     setBellOpen(false);
   }, [loc.pathname]);
+  // Phase 5 — PWA: browser "install" de sake to header mein button (Android Chrome); iPhone par Share → Add to Home Screen
+  const [installEvt, setInstallEvt] = useState<(Event & { prompt: () => Promise<void> }) | null>(null);
+  useEffect(() => {
+    const onPrompt = (e: Event) => {
+      e.preventDefault();
+      setInstallEvt(e as Event & { prompt: () => Promise<void> });
+    };
+    const onInstalled = () => setInstallEvt(null);
+    window.addEventListener("beforeinstallprompt", onPrompt);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onPrompt);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
+  }, []);
+
+  // Net aaya → phone mein rakhi entries server tak pahunchne tak "Uploading…" (waitForPendingWrites)
+  const [syncing, setSyncing] = useState(false);
+  useEffect(() => {
+    if (!online) return;
+    let stop = false;
+    setSyncing(true);
+    waitForPendingWrites(db).then(
+      () => !stop && setSyncing(false),
+      () => !stop && setSyncing(false),
+    );
+    return () => {
+      stop = true;
+    };
+  }, [online]);
   useEffect(() => {
     const on = () => setOnline(true);
     const off = () => setOnline(false);
@@ -122,9 +153,21 @@ export function Shell() {
           )}
           <span className="spacer" />
           {APP_ENV === "test" && <span className="pill warn">TEST</span>}
-          <span className={`pill ${online ? "ok" : "warn"}`}>
+          {installEvt && (
+            <button
+              className="btn sm"
+              onClick={() => {
+                void installEvt.prompt();
+                setInstallEvt(null);
+              }}
+              title="Install BPMC on this phone — opens like an app, works without internet"
+            >
+              ⬇ Install
+            </button>
+          )}
+          <span className={`pill ${online ? (syncing ? "info" : "ok") : "warn"}`} title={online ? (syncing ? "Sending entries saved on this phone to the server" : "All entries are on the server") : "No internet — entries are kept on this phone and sent automatically"}>
             <span className="dot" />
-            {online ? "Online" : "Offline — entries saved on phone"}
+            {online ? (syncing ? "Uploading…" : "Online") : "Offline — entries saved on phone"}
           </span>
           <span className="when">{formatDate(toBusinessDateIST(new Date()))}</span>
           <button

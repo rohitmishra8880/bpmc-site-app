@@ -2,7 +2,7 @@
 // Phone hisab nahi karta: serverStatus = PENDING, server (Apps Script) hisab karke DONE karta hai.
 import { collection, doc, onSnapshot, query, serverTimestamp, where, writeBatch, type DocumentData } from "firebase/firestore";
 import { useEffect, useState } from "react";
-import { deviceLabel, type AuditAction } from "./audit";
+import { commitBatch, deviceLabel, type AuditAction } from "./audit";
 import { db } from "./firebase";
 
 export type EntryCol =
@@ -70,9 +70,7 @@ export async function writeEntries(pid: string, email: string, writes: EntryWrit
     ids.push(ref.id);
   }
   // Offline par commit ka promise network aane tak rukta hai — entry phone ke cache mein turant aa jaati hai
-  const p = batch.commit();
-  if (!navigator.onLine) return ids;
-  await p;
+  await commitBatch(batch);
   return ids;
 }
 

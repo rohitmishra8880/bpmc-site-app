@@ -181,31 +181,43 @@ tr.deleted td { opacity: .55; text-decoration: line-through; }
 .login { width: min(420px, 100%); display: grid; gap: 16px; padding: 24px; }
 .hazard { height: 6px; background: repeating-linear-gradient(-45deg, var(--accent) 0 12px, var(--ink) 12px 24px); border-radius: 3px; }
 
-/* PDF report — hamesha safed kagaz (theme se alag), print par sirf yahi chhapta hai */
-.sheet { background: #fff; color: #111; border: 1px solid var(--line); border-radius: var(--r); padding: 22px; position: relative; isolation: isolate; overflow-x: auto; font-size: 12.5px; line-height: 1.35; }
-.sheet::before { content: ""; position: absolute; z-index: -1; pointer-events: none; inset: 0; margin: auto; width: min(420px, 60%); height: min(420px, 60%); background: url("/bpmc-logo.png") center / contain no-repeat; opacity: .07; }
-.sheet-head { display: flex; gap: 14px; align-items: center; border-bottom: 2px solid #111; padding-bottom: 10px; margin-bottom: 14px; }
-.sheet-head h1 { font-size: 18px; margin: 0; }
-.sheet-co { font-size: 18px; font-weight: 800; }
-.sheet-sub { font-size: 12px; color: #444; }
-.sheet h2 { font-size: 14px; margin: 16px 0 6px; }
-.sheet table { font-size: 11.5px; margin-bottom: 6px; }
-.sheet th, .sheet td { border: 1px solid #999; padding: 3px 6px; color: #111; background: transparent; }
-.sheet th { background: #eee; font-size: 10.5px; letter-spacing: 0; }
+/* PDF report — hamesha safed kagaz (theme se alag), print par sirf yahi chhapta hai.
+   Rohit (20 Nov): daayin taraf kat raha tha, heading padhi nahi jaati thi (dark theme ka th), watermark neeche, sab black & white.
+   Isliye: table hamesha page ki chaudai mein (text wrap), rang !important (theme ke niyam yahan na lagein), brand ke rang. */
+.sheet { --s-navy: #0b2545; --s-amber: #f59e0b; --s-line: #c9d3e3; --s-zebra: #f6f8fc; background: #fff; color: #111; border: 1px solid var(--line); border-radius: var(--r); padding: 22px; position: relative; isolation: isolate; overflow-x: auto; font-size: 12.5px; line-height: 1.4; }
+.sheet::before { content: ""; position: absolute; z-index: -1; pointer-events: none; left: 0; right: 0; top: 140px; margin: 0 auto; width: min(420px, 60%); height: min(420px, 60%); background: url("/bpmc-logo.png") center / contain no-repeat; opacity: .06; }
+.sheet-head { display: flex; gap: 14px; align-items: center; background: linear-gradient(90deg, #0b2545, #13315c) !important; color: #fff !important; border-radius: 10px; padding: 12px 14px; margin-bottom: 6px; border-bottom: 4px solid var(--s-amber); }
+.sheet-head > div { min-width: 0; }
+.sheet-head > div:last-child { flex: 0 1 46%; }
+.sheet-head h1 { font-size: 15px; line-height: 1.25; margin: 0; color: #fff !important; overflow-wrap: anywhere; }
+.sheet-co { font-size: 18px; font-weight: 800; color: #fff !important; }
+.sheet-sub { font-size: 11.5px; color: #dbe4f3 !important; overflow-wrap: anywhere; }
+.sheet-head img, .sheet-head svg { background: #fff; border-radius: 50%; padding: 2px; flex: none; }
+.sheet h2 { font-size: 13px; margin: 14px 0 6px; padding: 5px 9px; color: var(--s-navy) !important; background: #eef3fb !important; border-left: 5px solid var(--s-amber); border-radius: 0 6px 6px 0; break-after: avoid; }
+.sheet section:nth-of-type(5n + 2) h2 { border-left-color: #0f9d8a; background: #e9f7f4 !important; }
+.sheet section:nth-of-type(5n + 3) h2 { border-left-color: #7c4dff; background: #f1edff !important; }
+.sheet section:nth-of-type(5n + 4) h2 { border-left-color: #ef5a3c; background: #fdeeea !important; }
+.sheet section:nth-of-type(5n + 5) h2 { border-left-color: #2b7bd6; background: #eaf2fc !important; }
+.sheet table { width: 100%; max-width: 100%; table-layout: auto; font-size: 11px; margin-bottom: 6px; border-collapse: collapse; }
+.sheet th, .sheet td { border: 1px solid var(--s-line) !important; padding: 4px 6px; color: #111 !important; background: transparent !important; white-space: normal !important; overflow-wrap: anywhere; vertical-align: top; }
+.sheet th { background: var(--s-navy) !important; color: #fff !important; font-size: 10px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+.sheet td.wrap { min-width: 0; }
+.sheet tbody tr:nth-child(even) td { background: var(--s-zebra) !important; }
 .sheet .c { text-align: center; }
-.sheet tfoot td, .sheet tr.tot td { font-weight: 800; background: #f4f4f4; }
-.sheet .note-line { font-size: 11px; color: #444; margin: 4px 0; }
-.sheet .neg { color: #b00020; }
-.sheet-sign { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 46px; }
-.sheet-sign span { border-top: 1px solid #111; padding-top: 4px; font-size: 11px; text-align: center; }
-.sheet-foot { font-size: 10px; color: #555; margin-top: 12px; }
+.sheet tfoot td, .sheet tr.tot td { font-weight: 800; background: #fff3d6 !important; border-top: 2px solid var(--s-amber) !important; }
+.sheet .note-line { font-size: 10.5px; color: #3b4a63 !important; margin: 4px 0; }
+.sheet .neg { color: #b00020 !important; }
+.sheet-sign { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 46px; break-inside: avoid; }
+.sheet-sign span { border-top: 1.5px solid var(--s-navy); padding-top: 4px; font-size: 11px; text-align: center; color: var(--s-navy) !important; }
+.sheet-foot { font-size: 9.5px; color: #555 !important; margin-top: 12px; border-top: 1px solid var(--s-line); padding-top: 6px; }
 @media print {
   html, body { background: #fff !important; }
   .top, .side, .scrim, .no-print, .toast { display: none !important; }
   .layout, .view { display: block !important; max-width: none !important; }
   main { padding: 0 !important; }
-  .sheet { border: 0; border-radius: 0; padding: 0; overflow: visible; }
-  .sheet::before { position: fixed; }
+  /* overflow visible + chaudai 100% — page se bahar kuch nahi */
+  .sheet { border: 0; border-radius: 0; padding: 0; overflow: visible; width: 100% !important; max-width: 100% !important; }
+  .sheet::before { position: fixed; top: 30%; }
   .sheet thead { display: table-header-group; }
   .sheet tr { break-inside: avoid; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

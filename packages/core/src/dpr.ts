@@ -238,14 +238,38 @@ export function dprMarkdown(d: DprSnapshot, m: DprMeta): string {
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /** PDF (Apps Script HTML → PDF) ke liye; logo = data URL, har page par watermark jaisa */
+/** Section ke rang (baari-baari) — app ki PDF jaise: [patti, halka background] */
+const SECTION_TONES: [string, string][] = [["#f59e0b", "#eef3fb"], ["#0f9d8a", "#e9f7f4"], ["#7c4dff", "#f1edff"], ["#ef5a3c", "#fdeeea"], ["#2b7bd6", "#eaf2fc"]];
+
 export function dprHtml(d: DprSnapshot, m: DprMeta, logoDataUrl?: string | null): string {
+  // Rohit (20 Nov): black & white tha — ab brand ke rang. Apps Script ka PDF flex / gradient theek nahi chhapta, isliye table aur saade rang.
   const body = dprSections(d)
-    .map((s) => `<h2>${esc(s.title)}</h2><table>${s.head ? `<tr>${s.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>` : ""}${s.rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>${s.note ? `<p>${esc(s.note)}</p>` : ""}`)
+    .map((s, i) => {
+      const [bar, bg] = SECTION_TONES[i % SECTION_TONES.length]!;
+      const head = s.head ? `<tr>${s.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>` : "";
+      const rows = s.rows.map((r, j) => `<tr class="${r[0]?.startsWith("Total") ? "tot" : j % 2 ? "z" : ""}">${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("");
+      return `<h2 style="border-left:5px solid ${bar};background:${bg}">${esc(s.title)}</h2><table>${head}${rows}</table>${s.note ? `<p class="note">${esc(s.note)}</p>` : ""}`;
+    })
     .join("");
   // PDF banane wala fixed image sirf aakhri page par rakhta hai, isliye pehle page ke liye alag bhi
-  const mark = (pos: string) => `<img src="${logoDataUrl}" style="position:${pos};top:260px;left:25%;width:50%;opacity:.07;z-index:-1">`;
+  const mark = (pos: string) => `<img src="${logoDataUrl}" style="position:${pos};top:260px;left:25%;width:50%;opacity:.06;z-index:-1">`;
   const logo = logoDataUrl ? mark("absolute") + mark("fixed") : "";
-  return `<html><head><meta charset="utf-8"><style>body{font-family:'Noto Sans','Noto Sans Devanagari',Arial,sans-serif;font-size:11px}h1{font-size:16px;margin:0}h2{font-size:12px;margin:12px 0 4px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:3px 5px;text-align:left}th{background:#eee}p{margin:4px 0}</style></head><body>${logo}<h1>B.P. Mishra &amp; Co.</h1><h1>${esc(title(d))}</h1>${metaLines(m).map((l) => `<p>${esc(l)}</p>`).join("")}${d.empty ? `<p><b>${esc(DPR_EMPTY_TEXT)}</b></p>` : ""}${body}</body></html>`;
+  const badge = logoDataUrl ? `<td style="width:52px"><img src="${logoDataUrl}" style="width:46px;height:46px;background:#fff;border-radius:23px"></td>` : "";
+  const css = [
+    "body{font-family:'Noto Sans','Noto Sans Devanagari',Arial,sans-serif;font-size:11px;color:#111;margin:0}",
+    ".band{width:100%;border-collapse:collapse;background:#0b2545;color:#fff;border-bottom:4px solid #f59e0b;margin-bottom:6px}",
+    ".band td{border:0;padding:8px 10px;color:#fff;vertical-align:middle}",
+    ".co{font-size:17px;font-weight:bold}.sub{font-size:10.5px;color:#dbe4f3}.t{font-size:13px;font-weight:bold;text-align:right}",
+    ".meta{background:#fff3d6;border-left:4px solid #f59e0b;padding:5px 8px;margin:6px 0}.meta p{margin:2px 0}",
+    "h2{font-size:12px;margin:12px 0 5px;padding:4px 8px;color:#0b2545}",
+    "table{border-collapse:collapse;width:100%}",
+    "th,td{border:1px solid #c9d3e3;padding:3px 5px;text-align:left;vertical-align:top;word-wrap:break-word}",
+    "th{background:#0b2545;color:#fff;font-size:10px}",
+    "tr.z td{background:#f6f8fc}tr.tot td{background:#fff3d6;font-weight:bold;border-top:2px solid #f59e0b}",
+    "p{margin:4px 0}.note{color:#3b4a63;font-size:10.5px}",
+  ].join("");
+  const head = `<table class="band"><tr>${badge}<td><div class="co">B.P. Mishra &amp; Co.</div><div class="sub">Infrastructure &amp; Construction · ${esc(d.projectName)}</div></td><td class="t">${esc(title(d))}</td></tr></table>`;
+  return `<html><head><meta charset="utf-8"><style>${css}</style></head><body>${logo}${head}<div class="meta">${metaLines(m).map((l) => `<p>${esc(l)}</p>`).join("")}</div>${d.empty ? `<p><b>${esc(DPR_EMPTY_TEXT)}</b></p>` : ""}${body}</body></html>`;
 }
 
 /** WhatsApp ke liye chhota summary (poori report PDF mein) */

@@ -1,6 +1,19 @@
 // Har likhai + uska audit ek hi batch mein (firestore.rules isi ko maangte hain).
-import { collection, doc, serverTimestamp, writeBatch, type DocumentData } from "firebase/firestore";
+import { collection, doc, serverTimestamp, writeBatch, type DocumentData, type WriteBatch } from "firebase/firestore";
 import { db } from "./firebase";
+
+/**
+ * Offline (T3): net na ho to Firestore ka commit network aane tak rukta hai — par likhai phone ke cache mein turant ho jaati hai.
+ * Isliye offline par intezaar nahi (dialog atakta nahi); net aate hi Firestore khud bhej deta hai.
+ */
+export async function commitBatch(batch: WriteBatch): Promise<void> {
+  const p = batch.commit();
+  if (!navigator.onLine) {
+    p.catch((e) => console.error("Saved on phone but the server refused it later:", e));
+    return;
+  }
+  await p;
+}
 
 export type AuditAction = "CREATE" | "UPDATE" | "DELETE" | "RESTORE";
 
@@ -41,7 +54,7 @@ export async function restoreEntry(pid: string, col: string, id: string, rev: nu
     serverStatus: "PENDING",
   });
   batch.set(auditRef, { entity: `${col}/${id}`, action: "RESTORE", rev: rev + 1, by: email, at: serverTimestamp(), reason, device: deviceLabel() });
-  await batch.commit();
+  await commitBatch(batch);
 }
 
 /** Admin: locked din kholna (expiresAt tak) — Edit History mein OPEN ke roop mein */
@@ -57,7 +70,7 @@ export async function unlockDay(pid: string, date: string, expiresAt: Date, emai
     reason: `Day reopened until ${expiresAt.toLocaleString("en-IN")} — ${reason}`,
     device: deviceLabel(),
   });
-  await batch.commit();
+  await commitBatch(batch);
 }
 
 /**
@@ -95,6 +108,6 @@ export async function saveMaster(
     after: d.after,
     device: deviceLabel(),
   });
-  await batch.commit();
+  await commitBatch(batch);
   return ref.id;
 }

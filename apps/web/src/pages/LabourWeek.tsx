@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { addDays, attendancePhotoNeed, canEditDate, formatDate, formatINR, labourVisibleInWeek, toBusinessDateIST, toPaise, weekDates, type LabourType, type StaffMark } from "@bpmc/core";
 import { AttendancePhotoField, newEntryId, photoWrite, type PickedPhoto } from "../components/AttendancePhoto";
 import { refKey, useDayPhotos } from "../components/Photos";
-import { deviceLabel } from "../lib/audit";
+import { commitBatch, deviceLabel } from "../lib/audit";
 import { can, useProfile } from "../lib/auth";
 import { db } from "../lib/firebase";
 import { softDeleteWrite, useUnlocks, writeEntries, type Entry } from "../lib/entries";
@@ -514,7 +514,7 @@ function AddLabourDialog({ group, onClose }: { group: MasterRow; onClose: () => 
       const data = { name: v.name.trim(), type: v.type, ratePaise: toPaise(rateN), aadhaarLast4: v.aadhaar || null, group: group.id };
       batch.set(ref, { ...data, projectId: current.id, rev: 1, lastAuditId: auditRef.id, createdBy: profile.email, createdAt: serverTimestamp(), updatedBy: profile.email, updatedAt: serverTimestamp(), deleted: null });
       batch.set(auditRef, { entity: `labour/${ref.id}`, action: "CREATE", rev: 1, by: profile.email, at: serverTimestamp(), reason: null, before: null, after: data, device: deviceLabel() });
-      await batch.commit();
+      await commitBatch(batch);
       toast(`${data.name} added ✓`);
       onClose();
     } catch (err) {
@@ -879,7 +879,7 @@ function EditLabourDialog({ l, onClose }: { l: MasterRow; onClose: () => void })
       const rev = Number((l as DocumentData).rev ?? 1) + 1;
       batch.update(doc(db, "projects", current.id, "labour", l.id), { ...data, rev, lastAuditId: auditRef.id, updatedBy: profile.email, updatedAt: serverTimestamp() });
       batch.set(auditRef, { entity: `labour/${l.id}`, action: "UPDATE", rev, by: profile.email, at: serverTimestamp(), reason: reason.trim(), before, after, device: deviceLabel() });
-      await batch.commit();
+      await commitBatch(batch);
       toast(v.active ? "Labour updated ✓" : `${v.name} marked as left ✓ — history kept`);
       onClose();
     } catch (err) {
