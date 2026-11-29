@@ -71,7 +71,8 @@
 - ✅ Phase 4 — Purana data (30 Nov 2026): purana app (bp-mishra-projectx.ai.studio) padha — Inventory har din wahi 246 + 600 − 200, Creditors mein 6 nakli supplier (UP GSTIN 09…, sample phone). Sab sample / dummy (galti #15) — kuch nahi laaya, purana app nahi chheda.
 - ✅ Phase 5 — PWA (30 Nov 2026): `apps/web/pwa.ts` (bina bahari package) build par sw.js + manifest.webmanifest; test build "BPMC Site (TEST)", live "BPMC Site". Service worker sirf apni site ki files (Firestore / photo / Google login nahi chhoota): index.html net-first, JS / CSS cache-first; header mein "⬇ Install" (Android Chrome). firebase.json: sw.js / index.html / manifest no-cache, assets 1 saal. Test par service worker active, files cache mein (dekha).
 - Bolkar entry (🎤) nahi — Rohit (29 Nov): nahi chahiye.
-- ⏳ Baaki: Rohit test par PDF ka naya roop, DPR, photo haazri, AI Insights, PWA install dekhe → OK par sab live (rules, hosting build:live, live script).
+- ✅ **Sab LIVE (30 Nov 2026, Rohit: "Haan, live karo"):** build:live (check: only bpmc-site-live), live par firestore rules + indexes + hosting, live script push (setupLive file wahi). Live par ab Phase 3–5: DPR, alerts + 🔔, photo haazri, Help Center, site report, AI Insights, rangeen PDF, offline sudhar, PWA ("BPMC Site"; service worker active dekha). Andar ki screens live login ke baad dekhni baaki.
+- ⏳ Baaki: Rohit live par Masters (machines, thekedar, parties, store items, staff), SOP / emergency contacts, users bhare; GitHub secrets (GCP_SA_KEY, BACKUP_PASSPHRASE); phone par install karke dekhe.
 - Phase 3: DPR (lock / version / PDF / WhatsApp / Obsidian md + json + pdf), alerts + notifications, Memory JSON. Phase 4: Help Center, AI, Hindi toggle, offline jaanch, weekly / monthly report, purana data.
 
 ## Phase 1 — haal (24 Oct 2026) ✅
