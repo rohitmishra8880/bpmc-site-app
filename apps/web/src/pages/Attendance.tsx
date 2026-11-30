@@ -1,7 +1,7 @@
 import { collection, onSnapshot, query, where, type DocumentData } from "firebase/firestore";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { attendancePhotoNeed, canEditDate, formatDate, formatINR, toBusinessDateIST, toPaise, type StaffMark } from "@bpmc/core";
+import { attendancePhotoNeed, canEditDate, formatDate, formatINR, staffDays, toBusinessDateIST, toPaise, type StaffMark } from "@bpmc/core";
 import { AttachPhotoDialog, AttendancePhotoField, newEntryId, photoWrite, type PickedPhoto } from "../components/AttendancePhoto";
 import { DateBar } from "../components/DateBar";
 import { PhotoDialog, refKey, useDayPhotos } from "../components/Photos";
@@ -110,7 +110,7 @@ function StaffDay() {
         <div className="card stat">
           <span className="lab">Staff present</span>
           <span className="num">
-            {st ? st.present + st.halfDay * 0.5 : "—"}
+            {st ? staffDays(st.present, st.halfDay) : "—"}
             <small>/ {staff.length}</small>
           </span>
           <span className="foot">{st ? `${st.present} P · ${st.halfDay} HD · ${st.absent} A` : "No staff attendance yet"}</span>
@@ -323,6 +323,7 @@ function MonthlyStatement({ staff, balances }: { staff: MasterRow[]; balances: R
               <th className="r">P</th>
               <th className="r">HD</th>
               <th className="r">A</th>
+              <th className="r">Days</th>
               <th className="r">Earned</th>
               <th className="r">Staff exp.</th>
               <th className="r">Paid</th>
@@ -341,6 +342,7 @@ function MonthlyStatement({ staff, balances }: { staff: MasterRow[]; balances: R
                   <td className="r">{m.present}</td>
                   <td className="r">{m.halfDay}</td>
                   <td className="r">{m.absent}</td>
+                  <td className="r"><b>{staffDays(m.present, m.halfDay)}</b></td>
                   <td className="r">{formatINR(m.earnedPaise)}</td>
                   <td className="r">{formatINR(m.expensePaise)}</td>
                   <td className="r">{formatINR(m.paidPaise)}</td>
@@ -445,7 +447,7 @@ function KhataDialog({ s, date, open, balance, onClose }: { s: MasterRow; date: 
               <span className="lab">Earned</span>
               <span className="num" style={{ fontSize: 22 }}>{formatINR(balance.earnedPaise)}</span>
               <span className="foot">
-                {balance.presentDays} P · {balance.halfDays} HD · {formatINR(balance.dayRatePaise)}/day
+                {balance.presentDays} P · {balance.halfDays} HD = {staffDays(balance.presentDays, balance.halfDays)} days · {formatINR(balance.dayRatePaise)}/day
               </span>
             </div>
             <div className="card stat">
@@ -471,6 +473,7 @@ function KhataDialog({ s, date, open, balance, onClose }: { s: MasterRow; date: 
                 <th className="r">P</th>
                 <th className="r">HD</th>
                 <th className="r">A</th>
+                <th className="r">Days</th>
                 <th className="r">Earned</th>
                 <th className="r">Staff exp.</th>
                 <th className="r">Paid</th>
@@ -484,6 +487,7 @@ function KhataDialog({ s, date, open, balance, onClose }: { s: MasterRow; date: 
                   <td className="r">{m.present}</td>
                   <td className="r">{m.halfDay}</td>
                   <td className="r">{m.absent}</td>
+                  <td className="r"><b>{staffDays(m.present, m.halfDay)}</b></td>
                   <td className="r">{formatINR(m.earnedPaise)}</td>
                   <td className="r">{formatINR(m.expensePaise)}</td>
                   <td className="r">{formatINR(m.paidPaise)}</td>

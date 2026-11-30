@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { labourDay, staffKhata } from "./attendance";
+import { labourDay, staffDays, staffKhata } from "./attendance";
 import { toPaise } from "./money";
 
 describe("labour muster — thekedar-wise Mistri / Kuli / Reja", () => {
@@ -36,6 +36,15 @@ describe("labour muster — thekedar-wise Mistri / Kuli / Reja", () => {
 
   it("koi entry nahi → sab 0", () => {
     expect(labourDay([]).totals).toEqual({ mistri: 0, kuli: 0, reja: 0, total: 0 });
+  });
+});
+
+describe("staff ke din (Rohit: half day = ½ din)", () => {
+  it("2 din poore + teesra half = 2.5; teesra bhi poora = 3; absent nahi ginta", () => {
+    expect(staffDays(2, 1)).toBe(2.5);
+    expect(staffDays(3, 0)).toBe(3);
+    expect(staffDays(0, 3)).toBe(1.5);
+    expect(staffDays(0, 0)).toBe(0);
   });
 });
 

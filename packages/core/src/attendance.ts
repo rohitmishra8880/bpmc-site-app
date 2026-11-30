@@ -74,6 +74,11 @@ export interface StaffKhata {
   balancePaise: Paise;
 }
 
+/** Staff ke din (Rohit): P = 1, HD = ½ → 2 poore + 1 half = 2.5; teesra bhi poora = 3 */
+export function staffDays(present: number, halfDay: number): number {
+  return (present || 0) + (halfDay || 0) * 0.5;
+}
+
 export function staffKhata(input: StaffKhataInput): StaffKhata {
   const divisor = input.divisor ?? 30;
   const seen = new Set<string>();
@@ -89,7 +94,7 @@ export function staffKhata(input: StaffKhataInput): StaffKhata {
     else absent++;
   }
   const salary = input.salaryPaise ?? 0;
-  const earnedPaise = roundHalfUp((salary * (present + half * 0.5)) / divisor);
+  const earnedPaise = roundHalfUp((salary * staffDays(present, half)) / divisor);
   let paidPaise = 0;
   let expensePaise = 0;
   for (const p of input.payments) {

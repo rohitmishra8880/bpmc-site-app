@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { canEditDate, formatINR, formatQty, formatQtyShort, toBaseQty, toBusinessDateIST, toPaise, type DayItemBalance, type Unit } from "@bpmc/core";
+import { canEditDate, formatINR, formatQtyShort, toBaseQty, toBusinessDateIST, toPaise, type DayItemBalance, type Unit } from "@bpmc/core";
 import { DateBar } from "../components/DateBar";
 import { can, useProfile } from "../lib/auth";
 import { softDeleteWrite, useDay, useDayEntries, useUnlock, writeEntries, type Entry } from "../lib/entries";
@@ -90,7 +90,7 @@ export function Inventory() {
         <Stat label="Balance" v={bal?.closing} u={u} foot={isLow ? `Below limit of ${item.minStock}!` : "Calculated by server"} tone={isLow ? "crit" : "ok"} />
       </div>
       {!bal && <p className="small muted">No calculation for this day yet — the server calculates within 5 minutes of an entry.</p>}
-      {bal && bal.adjust !== 0 && <p className="small muted">Adjustment (count correction): {formatQty(bal.adjust, 3)} {u}</p>}
+      {bal && bal.adjust !== 0 && <p className="small muted">Adjustment (count correction): {formatQtyShort(bal.adjust)} {u}</p>}
 
       <div className="mods" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", alignItems: "start" }}>
         <MoveList title="Received (new stock)" rows={inward} unit={u} empty={`No ${item.name} received on this day`} open={open} onEdit={(r) => setForm({ kind: "IN", row: r })} onDelete={setRemoving} />
@@ -128,7 +128,7 @@ function Stat({ label, v, u, foot, tone }: { label: string; v: number | undefine
     <div className="card stat" style={tone === "crit" ? { borderColor: "var(--crit)" } : undefined}>
       <span className="lab">{label}</span>
       <span className="num">
-        {v === undefined ? "—" : formatQty(v, v % 1 ? 3 : 0)}
+        {v === undefined ? "—" : formatQtyShort(v)}
         {v !== undefined && <small>{u}</small>}
       </span>
       <span className="foot" style={tone === "crit" ? { color: "var(--crit)", fontWeight: 700 } : undefined}>
@@ -164,7 +164,7 @@ function MoveList({ title, rows, unit, empty, open, onEdit, onDelete }: {
               </div>
               <div className="small muted">
                 {[
-                  r.unitEntered && r.unitEntered !== unit ? `${formatQty(r.qtyEntered, 3)} ${r.unitEntered}` : null,
+                  r.unitEntered && r.unitEntered !== unit ? `${formatQtyShort(r.qtyEntered)} ${r.unitEntered}` : null,
                   r.payMode && PAY_LABEL[r.payMode],
                   r.billNo && `Bill ${r.billNo}`,
                   r.ratePaise != null && `${formatINR(r.ratePaise)}/${unit}${r.gstPct ? ` + ${r.gstPct}% GST` : ""}`,
@@ -179,7 +179,7 @@ function MoveList({ title, rows, unit, empty, open, onEdit, onDelete }: {
             <div style={{ textAlign: "right", display: "grid", gap: 4, justifyItems: "end" }}>
               <b style={{ whiteSpace: "nowrap" }}>
                 {r.type === "IN" || r.type === "TRANSFER_IN" ? "+" : "−"}
-                {formatQty(r.qty, 3)} {unit}
+                {formatQtyShort(r.qty)} {unit}
               </b>
               {open && !fromMachine && (
                 <span className="actions">
@@ -284,7 +284,7 @@ function StockForm({ kind, item, row, date, onClose }: { kind: "IN" | "USE"; ite
           <div className="field">
             <label htmlFor="s-qty">Quantity *</label>
             <input id="s-qty" className="input" inputMode="decimal" value={v.qty} onChange={set("qty")} autoFocus style={{ fontSize: 22, fontWeight: 700 }} />
-            {qtyErr ? <span className="err">{qtyErr}</span> : baseQty !== null && v.unit !== base ? <span className="hint">= {formatQty(baseQty, 3)} {base}</span> : null}
+            {qtyErr ? <span className="err">{qtyErr}</span> : baseQty !== null && v.unit !== base ? <span className="hint">= {formatQtyShort(baseQty)} {base}</span> : null}
           </div>
           <div className="field">
             <span style={{ fontWeight: 600, fontSize: 14 }}>Unit</span>

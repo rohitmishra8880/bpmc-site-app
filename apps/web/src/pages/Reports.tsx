@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   addDays, contractorStatement, dateRange, daysInMonth, workAmount, workStatement, WORK_UNIT, type WorkEntryLite, type WorkType,
-  formatDate, formatINR, formatQtyShort, labourEarning, latestMarks, runningLedger, toBusinessDateIST, weekStart,
+  formatDate, formatINR, formatQtyShort, labourEarning, latestMarks, runningLedger, staffDays, toBusinessDateIST, weekStart,
   type DayItemBalance, type LabourMark, type StoreStatementRow,
 } from "@bpmc/core";
 import { useMaster, type MasterRow } from "../lib/masters";
@@ -273,7 +273,7 @@ function StaffBody({ pid, month }: { pid: string; month: string }) {
   const anyTillToday = ids.some((id) => monthRow(id)?.tillToday);
   return (
     <>
-      <h2>Attendance (P = present, ½ = half day, A = absent)</h2>
+      <h2>Attendance (P = present, ½ = half day, A = absent · Days = P + ½ × 0.5)</h2>
       <table>
         <thead>
           <tr>
@@ -284,21 +284,25 @@ function StaffBody({ pid, month }: { pid: string; month: string }) {
             <th className="c">P</th>
             <th className="c">½</th>
             <th className="c">A</th>
+            <th className="c">Days</th>
           </tr>
         </thead>
         <tbody>
           {ids.map((id) => {
             const g = grid[id] ?? {};
             const marks = Object.values(g).map((x) => x.mark);
+            const p = marks.filter((m) => m === "P").length;
+            const hd = marks.filter((m) => m === "HD").length;
             return (
               <tr key={id}>
                 <td>{staff.find((s) => s.id === id)?.name}</td>
                 {dates.map((d) => (
                   <td key={d} className="c">{g[d] ? MARK_SHORT[g[d]!.mark] : ""}</td>
                 ))}
-                <td className="c">{marks.filter((m) => m === "P").length}</td>
-                <td className="c">{marks.filter((m) => m === "HD").length}</td>
+                <td className="c">{p}</td>
+                <td className="c">{hd}</td>
                 <td className="c">{marks.filter((m) => m === "A").length}</td>
+                <td className="c"><b>{staffDays(p, hd)}</b></td>
               </tr>
             );
           })}

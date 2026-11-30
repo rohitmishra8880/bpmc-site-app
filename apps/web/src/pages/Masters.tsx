@@ -83,6 +83,8 @@ const MASTERS: { col: string; label: string; one: string; fields: Field[]; admin
       { key: "contact", label: "Contact person", type: "text" },
       { key: "mobile", label: "Mobile", type: "mobile", show: true },
       { key: "gstin", label: "GSTIN", type: "gstin", show: true },
+      { key: "accountName", label: "Account holder name", type: "text", hint: "As written in the bank (for payment)" },
+      { key: "bankName", label: "Bank name", type: "text", hint: "e.g. State Bank of India" },
       { key: "bankAccount", label: "Bank A/C", type: "text" },
       { key: "ifsc", label: "IFSC", type: "ifsc" },
       { key: "creditDays", label: "Credit period (days)", type: "number", show: true },

@@ -1,7 +1,7 @@
 import { doc, onSnapshot } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { formatDate, formatHours, formatQty, formatQtyShort, toBusinessDateIST, type DayItemBalance, type WorkTotals, type WorkType } from "@bpmc/core";
+import { formatDate, formatHours, formatQty, formatQtyShort, staffDays, toBusinessDateIST, type DayItemBalance, type WorkTotals, type WorkType } from "@bpmc/core";
 import { KIND_IC, SEV_PILL, useAlerts } from "../lib/alerts";
 import { useProfile } from "../lib/auth";
 import { db } from "../lib/firebase";
@@ -47,7 +47,8 @@ export function Dashboard() {
   const diesel = day?.stock?.["diesel"];
   const mt = day?.machineTotals;
   const computed = day?.stockComputedAt?.toDate();
-  const staffToday = day?.staff ? day.staff.present + day.staff.halfDay : 0;
+  // Rohit: half day = ½ (2 P + 1 HD = 2.5)
+  const staffToday = day?.staff ? staffDays(day.staff.present, day.staff.halfDay) : 0;
   const lt = day?.labour?.totals;
   const hasAtt = !!(day?.labour || day?.staff);
   const workParts = WORK_ORDER.flatMap(([k, label]) => (day?.work?.byType?.[k] ? [{ label, qty: day.work.byType[k]!.qty, unit: day.work.byType[k]!.unit }] : []));
